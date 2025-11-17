@@ -299,6 +299,17 @@ module xpu #
   wire [6:0] sifs_time;
   wire [6:0] phy_rx_start_delay_time;
 
+  wire [63:0] hw_timestamp;
+  wire hw_timestamp_valid;
+  wire [63:0] ptp_local_time;
+  wire ptp_sync_valid;
+  wire tdma_slot_active;
+  wire tdma_tx_allowed;
+  wire [3:0] tdma_current_slot;
+  wire tdma_trigger;
+  wire hybrid_tx_allowed;
+  wire hybrid_mode_select;
+
   wire [3:0] cw_exp_used;
   wire [3:0] cw_exp_dynamic;
   `DEBUG_PREFIX wire [3:0] cw_exp_log;
@@ -607,6 +618,54 @@ module xpu #
     .addra(addra),
     .dina(dina),
     .douta(douta)
+  );
+
+  hw_timestamp hw_timestamp_i (
+    .clk(s00_axi_aclk),
+    .rst_n(s00_axi_aresetn),
+    .tsf_timer(tsf_runtime_val),
+    .tsf_pulse_1M(tsf_pulse_1M),
+    .phy_tx_start(phy_tx_start),
+    .phy_tx_started(phy_tx_started),
+    .phy_tx_done(phy_tx_done),
+    .sig_valid(sig_valid),
+    .fcs_valid(fcs_valid),
+    .timestamp(hw_timestamp),
+    .timestamp_valid(hw_timestamp_valid)
+  );
+
+  ptp_sync ptp_sync_i (
+    .clk(s00_axi_aclk),
+    .rst_n(s00_axi_aresetn),
+    .tsf_timer(tsf_runtime_val),
+    .hw_timestamp(hw_timestamp),
+    .hw_timestamp_valid(hw_timestamp_valid),
+    .ptp_local_time(ptp_local_time),
+    .ptp_sync_valid(ptp_sync_valid)
+  );
+
+  tdma_scheduler tdma_scheduler_i (
+    .clk(s00_axi_aclk),
+    .rst_n(s00_axi_aresetn),
+    .ptp_time(ptp_local_time),
+    .ptp_valid(ptp_sync_valid),
+    .slot_active(tdma_slot_active),
+    .tx_allowed(tdma_tx_allowed),
+    .current_slot(tdma_current_slot),
+    .tdma_trigger(tdma_trigger)
+  );
+
+  tx_control_hybrid tx_control_hybrid_i (
+    .clk(s00_axi_aclk),
+    .rst_n(s00_axi_aresetn),
+    .tx_queue_idx(tx_queue_idx),
+    .high_trigger(high_trigger),
+    .tdma_tx_allowed(tdma_tx_allowed),
+    .tdma_trigger(tdma_trigger),
+    .backoff_done(backoff_done),
+    .ch_idle(ch_idle_final),
+    .hybrid_tx_allowed(hybrid_tx_allowed),
+    .mode_select(hybrid_mode_select)
   );
 
   pkt_filter_ctl #(
