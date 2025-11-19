@@ -260,6 +260,10 @@ set files [list \
  "[file normalize "$origin_dir/src/xpu.v"]"\
  "[file normalize "$origin_dir/src/cw_exp.v"]"\
  "[file normalize "$origin_dir/src/edge_to_flip.v"]"\
+ "[file normalize "$origin_dir/src/hw_timestamp.v"]"\
+ "[file normalize "$origin_dir/src/ptp_sync.v"]"\
+ "[file normalize "$origin_dir/src/tdma_scheduler.v"]"\
+ "[file normalize "$origin_dir/src/tx_control_hybrid.v"]"\
 ]
 add_files -norecurse -fileset $obj $files
 

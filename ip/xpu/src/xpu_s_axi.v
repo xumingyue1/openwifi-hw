@@ -50,13 +50,13 @@
         output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG29,
         output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG30,
         output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG31,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG32,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG33,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG34,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG35,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG36,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG37,
-        //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG38,
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG32,  // TDMA_CTRL
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG33,  // TDMA_CYCLE_US
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG34,  // TDMA_GUARD_US
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG35,  // TDMA_SLOT_INDEX
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG36,  // TDMA_SLOT_START_US
+        output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG37,  // TDMA_SLOT_LEN_US
+        input   wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG38,  // TDMA_STATUS (read-only input)
         //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG39,
         //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG40,
         //output  wire [C_S_AXI_DATA_WIDTH-1:0] SLV_REG41,
@@ -202,13 +202,13 @@
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg29;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg30;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg31;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg32;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg33;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg34;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg35;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg36;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg37;
-	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg38;
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg32;  // TDMA_CTRL
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg33;  // TDMA_CYCLE_US
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg34;  // TDMA_GUARD_US
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg35;  // TDMA_SLOT_INDEX
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg36;  // TDMA_SLOT_START_US
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg37;  // TDMA_SLOT_LEN_US
+	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg38;  // TDMA_STATUS (read-only)
 	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg39;
 	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg40;
 	//reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg41;
@@ -283,13 +283,12 @@
     assign SLV_REG29 = slv_reg29;
     assign SLV_REG30 = slv_reg30;
     assign SLV_REG31 = slv_reg31;
-	// assign SLV_REG32 = slv_reg32;
-	// assign SLV_REG33 = slv_reg33;
-	// assign SLV_REG34 = slv_reg34;
-	// assign SLV_REG35 = slv_reg35;
-	// assign SLV_REG36 = slv_reg36;
-	// assign SLV_REG37 = slv_reg37;
-	// assign SLV_REG38 = slv_reg38;
+	assign SLV_REG32 = slv_reg32;  // TDMA_CTRL
+	assign SLV_REG33 = slv_reg33;  // TDMA_CYCLE_US
+	assign SLV_REG34 = slv_reg34;  // TDMA_GUARD_US
+	assign SLV_REG35 = slv_reg35;  // TDMA_SLOT_INDEX
+	assign SLV_REG36 = slv_reg36;  // TDMA_SLOT_START_US
+	assign SLV_REG37 = slv_reg37;  // TDMA_SLOT_LEN_US
 	// assign SLV_REG39 = slv_reg39;
 	// assign SLV_REG40 = slv_reg40;
 	// assign SLV_REG41 = slv_reg41;
@@ -674,47 +673,47 @@
 	                // Slave register 19
 	                slv_reg31[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
 	              end
-			//   6'h20:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg32[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-	        //       end
-			//   6'h21:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg33[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-	        //       end
-			//   6'h22:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg34[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-	        //       end
-			//   6'h23:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg35[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-	        //       end
-			//   6'h24:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg36[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-	        //       end
-			//   6'h25:
-	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-	        //       if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-	        //         // Respective byte enables are asserted as per write strobes 
-	        //         // Slave register 19
-	        //         slv_reg37[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+          6'h20:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg32[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	               end
+          6'h21:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg33[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	               end
+          6'h22:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg34[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	               end
+          6'h23:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg35[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	               end
+          6'h24:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg36[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	               end
+          6'h25:
+	             for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	               if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                 // Respective byte enables are asserted as per write strobes 
+	                 // Slave register 19
+	                 slv_reg37[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
 	        //       end
 			//   6'h26:
 	        //     for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
@@ -975,14 +974,14 @@
 	        6'h1D   : reg_data_out <= slv_reg29;
 	        6'h1E   : reg_data_out <= slv_reg30;
 	        6'h1F   : reg_data_out <= slv_reg31;
-	        //6'h20   : reg_data_out <= slv_reg32;
-	        //6'h21   : reg_data_out <= slv_reg33;
-	        //6'h22   : reg_data_out <= slv_reg34;
-	        //6'h23   : reg_data_out <= slv_reg35;
-	        //6'h24   : reg_data_out <= slv_reg36;
-	        //6'h25   : reg_data_out <= slv_reg37;
-	        //6'h26   : reg_data_out <= slv_reg38;
-	        //6'h27   : reg_data_out <= slv_reg39;
+	        6'h20   : reg_data_out <= slv_reg32;
+	        6'h21   : reg_data_out <= slv_reg33;
+	        6'h22   : reg_data_out <= slv_reg34;
+	        6'h23   : reg_data_out <= slv_reg35;
+	        6'h24   : reg_data_out <= slv_reg36;
+	        6'h25   : reg_data_out <= slv_reg37;
+	        6'h26   : reg_data_out <= slv_reg38;
+	        6'h27   : reg_data_out <= slv_reg39;
 	        //6'h28   : reg_data_out <= slv_reg40;
 	        //6'h29   : reg_data_out <= slv_reg41;
 	        //6'h2A   : reg_data_out <= slv_reg42;
@@ -1058,6 +1057,7 @@
           //slv_reg49 <= SLV_REG49;
           //slv_reg50 <= SLV_REG50;
           //slv_reg51 <= SLV_REG51;
+          slv_reg38 <= SLV_REG38;
           //slv_reg52 <= SLV_REG52;
           //slv_reg53 <= SLV_REG53;
           //slv_reg54 <= SLV_REG54;

@@ -188,9 +188,9 @@ module xpu #
   wire [(C_S00_AXI_DATA_WIDTH-1):0] slv_reg29; // self bssid
   wire [(C_S00_AXI_DATA_WIDTH-1):0] slv_reg30; // mac addr
   wire [(C_S00_AXI_DATA_WIDTH-1):0] slv_reg31; // mac addr
-//wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg32;
-//wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg33;
-//wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg34;
+wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg32;
+wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg33;
+wire [C_S00_AXI_DATA_WIDTH-1:0]	slv_reg34;
   //wire [(C_S00_AXI_DATA_WIDTH-1):0]	slv_reg35;
   //wire [(C_S00_AXI_DATA_WIDTH-1):0]	slv_reg36;
   //wire [(C_S00_AXI_DATA_WIDTH-1):0]	slv_reg37;
@@ -307,6 +307,17 @@ module xpu #
   wire tdma_tx_allowed;
   wire [3:0] tdma_current_slot;
   wire tdma_trigger;
+  wire tdma_slot_tx_enable;
+  wire tdma_slot_rx_enable;
+  wire [3:0] tdma_slot_queue_idx;
+  wire tdma_slot_boundary;
+  wire tdma_cycle_start;
+  wire [31:0] tdma_slot_counter;
+  wire [31:0] tdma_cycle_counter;
+  wire [31:0] tdma_status;
+
+  // Pack TDMA status for register read
+  assign tdma_status = {23'b0, tdma_tx_allowed, tdma_slot_active, 3'b0, tdma_current_slot};
   wire hybrid_tx_allowed;
   wire hybrid_mode_select;
 
@@ -646,13 +657,40 @@ module xpu #
 
   tdma_scheduler tdma_scheduler_i (
     .clk(s00_axi_aclk),
-    .rst_n(s00_axi_aresetn),
-    .ptp_time(ptp_local_time),
-    .ptp_valid(ptp_sync_valid),
-    .slot_active(tdma_slot_active),
-    .tx_allowed(tdma_tx_allowed),
-    .current_slot(tdma_current_slot),
-    .tdma_trigger(tdma_trigger)
+    .rstn(s00_axi_aresetn),
+    
+    .ptp_clock(ptp_local_time),
+    .ptp_sync_valid(ptp_sync_valid),
+    
+    .tsf_runtime_val(tsf_runtime_val),
+    .tsf_pulse_1M(tsf_pulse_1M),
+    
+    .tdma_enable(slv_reg32[0]),
+    .use_ptp_clock(slv_reg32[1]),
+    .cycle_duration_us(slv_reg33),
+    .guard_interval_us(slv_reg34[15:0]),
+    .num_slots(slv_reg32[7:4]),
+    
+    .slot_config_write(slv_reg_wren_signal && (slv_reg32[2])),
+    .slot_write_index(slv_reg35[3:0]),
+    .slot_duration_us(slv_reg37[15:0]),
+    .slot_queue_id(slv_reg36[3:0]),
+    .slot_tx_enable_cfg(slv_reg36[4]),
+    .slot_rx_enable_cfg(slv_reg36[5]),
+    
+    .tdma_mode_active(tdma_slot_active),
+    .current_slot_id(tdma_current_slot),
+    .slot_tx_enable(tdma_slot_tx_enable),
+    .slot_rx_enable(tdma_slot_rx_enable),
+    .slot_queue_idx(tdma_slot_queue_idx),
+    .slot_boundary(tdma_slot_boundary),
+    .cycle_start(tdma_cycle_start),
+    
+    .tdma_tx_trigger(tdma_trigger),
+    .tdma_tx_allowed(tdma_tx_allowed),
+    
+    .slot_counter(tdma_slot_counter),
+    .cycle_counter(tdma_cycle_counter)
   );
 
   tx_control_hybrid tx_control_hybrid_i (
@@ -888,13 +926,13 @@ xpu_s_axi # (
   .SLV_REG30(slv_reg30),
   .SLV_REG31(slv_reg31),
   
-  //.SLV_REG32(slv_reg32),
-  //.SLV_REG33(slv_reg33),
-  //.SLV_REG34(slv_reg34),
-  //.SLV_REG35(slv_reg35),
-  //.SLV_REG36(slv_reg36),
-  //.SLV_REG37(slv_reg37),
-  //.SLV_REG38(slv_reg38),
+  .SLV_REG32(slv_reg32),
+  .SLV_REG33(slv_reg33),
+  .SLV_REG34(slv_reg34),
+  .SLV_REG35(slv_reg35),
+  .SLV_REG36(slv_reg36),
+  .SLV_REG37(slv_reg37),
+  .SLV_REG38(slv_reg38),
   //.SLV_REG39(slv_reg39),
   //.SLV_REG40(slv_reg40),
   //.SLV_REG41(slv_reg41),
